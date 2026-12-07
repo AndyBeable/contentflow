@@ -45,7 +45,8 @@ export default function Layout() {
         const articles = await getArticles();
 
         setArticlesList(articles);
-      } catch {
+      } catch (error) {
+        console.error("Failed to load articles:", error);
         setError("Failed to load articles");
       } finally {
         setIsLoading(false);
@@ -106,7 +107,13 @@ export default function Layout() {
         </header>
 
         <main className="flex-1 bg-surface p-6">
-          <Outlet context={{ articlesList, setArticlesList }} />
+          {isLoading ? (
+            <p>Loading articles...</p>
+          ) : error ? (
+            <p role="alert">{error}</p>
+          ) : (
+            <Outlet context={{ articlesList, setArticlesList }} />
+          )}
         </main>
       </div>
     </div>

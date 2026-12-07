@@ -6,11 +6,13 @@ import DashboardPage from "./pages/DashboardPage/DashboardPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import NewArticlePage from "./pages/NewArticlePage/NewArticlePage";
 import ArticlesLayout from "./components/ArticlesLayout/ArticlesLayout";
+import LoginPage from "./pages/LoginPage/LoginPage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="articles" element={<ArticlesLayout />}>
