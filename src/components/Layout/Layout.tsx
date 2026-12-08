@@ -1,9 +1,10 @@
-import { Outlet, NavLink, useLocation } from "react-router";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
-import { LayoutDashboard, FileText, Settings, Layers } from "lucide-react";
+import { LayoutDashboard, FileText, Settings, Layers, LogOut } from "lucide-react";
 import type { Article } from "../../types/article";
 import { articles } from "../../data/articles";
 import { getArticles } from "../../lib/articles";
+import { signOut } from "../../lib/auth";
 
 const getNavLinkClassName = (isActive: boolean) =>
   `rounded-md px-3 py-2 text-sm transition-colors flex items-center gap-2 ${
@@ -20,6 +21,9 @@ const pageHeadings: Record<string, string> = {
 };
 
 export default function Layout() {
+  const navigate = useNavigate();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [articlesList, setArticlesList] = useState<Article[]>(() => {
@@ -62,9 +66,26 @@ export default function Layout() {
 
   const location = useLocation();
 
+  async function handleSignOut() {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+    setSignOutError(null);
+
+    try {
+      await signOut();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Failed to sign out:", error);
+      setSignOutError("Unable to sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
   return (
     <div className="grid min-h-screen grid-cols-1 bg-app md:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border-subtle bg-app p-6 md:block">
+      <aside className="hidden flex-col border-r border-border-subtle bg-app p-6 md:flex">
         <header className="p-2 mb-6 flex items-center gap-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary">
             <Layers size={18} className="text-white" />
@@ -97,6 +118,24 @@ export default function Layout() {
             Settings
           </NavLink>
         </nav>
+        <div className="mt-auto pt-6">
+          <div className="border-t border-border-subtle pt-4">
+            {signOutError && (
+              <p role="alert" className="mb-3 px-3 text-sm text-red-600">
+                {signOutError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-slate-100 hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <LogOut size={18} aria-hidden="true" />
+              {isSigningOut ? "Signing out…" : "Log out"}
+            </button>
+          </div>
+        </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
